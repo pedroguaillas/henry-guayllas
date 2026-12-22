@@ -1,0 +1,25 @@
+---
+// Guirnalda de luces arriba de la página. Solo se ve con <html class="navidad">.
+const colores = ['text-rojo', 'text-oro', 'text-pino', 'text-sky-400'];
+const focos = Array.from({ length: 14 }, (_, i) => ({
+  color: colores[i % colores.length],
+  retraso: `${(i % 3) * 0.55}s`,
+}));
+---
+
+<div class="pointer-events-none absolute inset-x-0 top-[env(safe-area-inset-top)] hidden h-10 px-1 [.navidad_&]:flex" aria-hidden="true">
+  {
+    focos.map(({ color, retraso }, i) => (
+      <div class:list={['relative h-full flex-1', i >= 10 && 'max-sm:hidden']}>
+        <svg class="absolute inset-x-0 top-0 h-4 w-full" viewBox="0 0 100 10" preserveAspectRatio="none">
+          <path d="M0 0 Q50 18 100 0" fill="none" stroke="#3a3a3a" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="absolute top-[11px] left-1/2 h-1.5 w-2 -translate-x-1/2 rounded-[2px] bg-zinc-700" />
+        <span
+          class:list={['foco absolute top-[16px] left-1/2 h-4 w-2.5 -translate-x-1/2 rounded-full bg-current shadow-[0_0_12px_3px_currentColor]', color]}
+          style={`--r:${retraso}`}
+        />
+      </div>
+    ))
+  }
+</div>

@@ -1,13 +1,17 @@
 ---
 import '../styles/global.css';
 import { config } from '../config';
+import Luces from '../components/Luces.astro';
+import Nieve from '../components/Nieve.astro';
 
 interface Props {
   titulo: string;
   descripcion: string;
+  /** Decoración navideña al momento del build (el script de la página la mantiene al día). */
+  navidad?: boolean;
 }
 
-const { titulo, descripcion } = Astro.props;
+const { titulo, descripcion, navidad = false } = Astro.props;
 // Sin URL absoluta, WhatsApp/Facebook no muestran la imagen (ver astro.config.mjs).
 const base = config.urlSitio || Astro.site;
 const absoluta = (ruta: string) => (base ? new URL(ruta, base).href : ruta);
@@ -35,7 +39,7 @@ const datosEstructurados = {
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" class:list={[navidad && 'navidad']}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -78,6 +82,8 @@ const datosEstructurados = {
   <body
     class="min-h-svh overflow-x-hidden bg-noche bg-[radial-gradient(120%_60%_at_50%_0%,rgb(255_198_41/0.16),transparent_60%),radial-gradient(90%_50%_at_50%_100%,rgb(255_198_41/0.08),transparent_70%)] font-sans text-white antialiased"
   >
+    <Luces />
     <slot />
+    <Nieve />
   </body>
 </html>

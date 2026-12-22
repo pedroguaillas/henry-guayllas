@@ -1,0 +1,79 @@
+---
+import { config } from '../config';
+import { inicioRectaFinal, type Estado } from '../lib/reto';
+
+interface Props {
+  estado: Estado;
+}
+
+// Calendario de los últimos días del reto. Las casillas son fijas; el script de la página
+// marca cada una como pasado / hoy / futuro (data-estado) y muestra la sección cuando llega su hora.
+const { estado } = Astro.props;
+const [iy, im, id] = config.fechaInicio.split('-').map(Number);
+const formatoFecha = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const desde = inicioRectaFinal();
+
+const casillas = Array.from({ length: Math.max(0, config.diasRectaFinal) }, (_, i) => {
+  const dia = desde + i;
+  const fecha = new Date(Date.UTC(iy, im - 1, id + dia - 1));
+  const navidad = fecha.getUTCMonth() === 11 && fecha.getUTCDate() === 25;
+  return {
+    dia,
+    fecha: formatoFecha.format(fecha).replace('.', ''),
+    icono: dia === config.totalDias ? '🏆' : navidad ? '🎁' : '',
+    navidad,
+    estado: dia < estado.dia ? 'pasado' : dia === estado.dia ? 'hoy' : 'futuro',
+  };
+});
+---
+
+{
+  casillas.length > 0 && (
+    <section data-r="recta-final" hidden={!estado.rectaFinal} class="mt-14 text-center">
+      <h2 data-revelar="sello" class="font-display text-[clamp(1.6rem,7.5vw,2rem)] leading-none uppercase sticker-oro -rotate-2">
+        Recta final
+      </h2>
+      <p class="mt-3 text-sm font-semibold text-white/70">
+        Los últimos {casillas.length} días · 🎁 Navidad · 🏆 Meta
+      </p>
+      <ol class="mt-6 grid grid-cols-5 gap-2 [perspective:900px]">
+        {casillas.map((c, i) => (
+          <li data-revelar="voltear" style={`--retraso:${i * 60}ms`}>
+            <div
+              data-casilla={c.dia}
+              data-estado={c.estado}
+              class:list={[
+                'group relative flex aspect-[4/5] flex-col items-center justify-between rounded-2xl border-2 border-black px-0.5 pt-1.5 pb-1.5 shadow-[0_4px_0_#000] transition-colors duration-500',
+                'bg-white/[0.05] data-[estado=pasado]:bg-oro data-[estado=hoy]:bg-rojo motion-safe:data-[estado=hoy]:animate-brillo',
+                c.navidad && 'outline-2 outline-offset-2 outline-pino',
+              ]}
+            >
+              {c.icono && (
+                <span class="absolute -top-2.5 -right-1.5 text-lg drop-shadow-[0_2px_0_#000]" aria-hidden="true">
+                  {c.icono}
+                </span>
+              )}
+              <span class="text-[0.6rem] font-extrabold tracking-wider text-white/55 uppercase group-data-[estado=pasado]:text-black/70 group-data-[estado=hoy]:text-white">
+                {c.fecha}
+              </span>
+              <span class="font-display text-[clamp(1.25rem,6vw,1.6rem)] leading-none tabular-nums sticker group-data-[estado=futuro]:opacity-60">
+                {c.dia}
+              </span>
+              <span class="text-[0.6rem] leading-none font-extrabold uppercase">
+                <span class="hidden text-black group-data-[estado=pasado]:inline">✓ Hecho</span>
+                <span class="hidden text-white group-data-[estado=hoy]:inline">Hoy</span>
+                <span class="text-white/35 group-data-[estado=futuro]:inline group-data-[estado=hoy]:hidden group-data-[estado=pasado]:hidden">···</span>
+              </span>
+              <span class="sr-only">
+                {' '}
+                <span class="hidden group-data-[estado=pasado]:inline">cumplido</span>
+                <span class="hidden group-data-[estado=hoy]:inline">hoy</span>
+                <span class="hidden group-data-[estado=futuro]:inline">pendiente</span>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

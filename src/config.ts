@@ -60,6 +60,13 @@ export const config = {
    *  - null: no se muestra el total
    */
   flexionesPorDia: 'igual-al-dia' as 'igual-al-dia' | number | null,
+  /**
+   * Decoración navideña (luces, nieve, gorro y saludo del 24 y 25 de diciembre).
+   * Se enciende y apaga sola entre estas fechas (MM-DD, ambas incluidas). `activa: false` la apaga.
+   */
+  navidad: { activa: true, desde: '12-15', hasta: '01-06' },
+  /** Calendario "Recta final": muestra los últimos N días del reto. 0 = no se muestra. */
+  diasRectaFinal: 10,
   historia: {
     titulo: 'De Ecuador al mundo',
     /** Párrafos cortos: de dónde es, por qué empezó el reto, qué lo motiva. */

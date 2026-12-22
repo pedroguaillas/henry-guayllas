@@ -9,6 +9,8 @@ import Videos from '../components/Videos.astro';
 import Footer from '../components/Footer.astro';
 import Historia from '../components/Historia.astro';
 import Lugares from '../components/Lugares.astro';
+import SaludoNavidad from '../components/SaludoNavidad.astro';
+import RectaFinal from '../components/RectaFinal.astro';
 import { config } from '../config';
 import { calcularEstado, miles } from '../lib/reto';
 
@@ -27,7 +29,7 @@ const descripcion =
     : `Sigue en vivo el reto de ${totalDias} días de flexiones de ${config.nombre}. ${config.frase}.`;
 ---
 
-<Base titulo={titulo} descripcion={descripcion}>
+<Base titulo={titulo} descripcion={descripcion} navidad={estado.navidad.temporada}>
   <!--
     Móvil: una columna en orden natural.
     Escritorio: hero + contador a la izquierda, lo en vivo a la derecha y las secciones de historia abajo a todo el ancho.
@@ -41,9 +43,11 @@ const descripcion =
     </div>
 
     <div class="lg:pt-6 lg:[grid-area:der]">
+      <SaludoNavidad estado={estado} />
       <div data-vista="activo" hidden={estado.completado}>
         <Hito estado={estado} />
       </div>
+      <RectaFinal estado={estado} />
       <CuentaRegresiva estado={estado} />
     </div>
 
@@ -113,6 +117,7 @@ const descripcion =
       ? `${config.marca} · Reto completado ${e.totalDias}/${e.totalDias}`
       : `${config.marca} · Día ${e.dia} de ${e.totalDias}`;
     if (e.flexiones !== null && !contando.has('flexiones')) texto('flexiones', miles(e.flexiones));
+    pintarNavidad(e);
     if (e.completado) return;
 
     if (e.flexionesHoy !== null) texto('flexiones-hoy', miles(e.flexionesHoy));
@@ -144,6 +149,28 @@ const descripcion =
       seg.classList.add('animate-latido');
     }
     segundoAnterior = segundos;
+  }
+
+  /** Decoración navideña, saludo del 24/25 y calendario de la recta final. */
+  function pintarNavidad(e: Estado) {
+    document.documentElement.classList.toggle('navidad', e.navidad.temporada);
+
+    const saludo = el('navidad-saludo');
+    if (saludo) saludo.hidden = !e.navidad.saludo;
+    if (e.navidad.saludo) {
+      texto('navidad-etiqueta', e.navidad.saludo.etiqueta);
+      texto('navidad-titulo', e.navidad.saludo.titulo);
+      texto('navidad-detalle', e.navidad.saludo.detalle);
+    }
+
+    const recta = el('recta-final');
+    if (recta) recta.hidden = !e.rectaFinal;
+    if (!e.rectaFinal) return;
+    document.querySelectorAll<HTMLElement>('[data-casilla]').forEach((casilla) => {
+      const dia = Number(casilla.dataset.casilla);
+      const valor = dia < e.dia ? 'pasado' : dia === e.dia ? 'hoy' : 'futuro';
+      if (casilla.dataset.estado !== valor) casilla.dataset.estado = valor;
+    });
   }
 
   function tic() {

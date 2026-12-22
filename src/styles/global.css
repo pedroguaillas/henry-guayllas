@@ -8,6 +8,8 @@
   --color-oro: #ffc629;
   --color-oro-claro: #ffe27a;
   --color-oro-oscuro: #d99a00;
+  --color-rojo: #e8363d;
+  --color-pino: #1e9e57;
 
   --animate-entrada: entrada 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   --animate-subir: subir 0.7s ease-out both;
@@ -154,5 +156,50 @@ html {
       50% { transform: perspective(900px) rotateX(0deg) translateY(0); }
       to { transform: perspective(900px) rotateX(calc(-10deg * var(--p, 1))) translateY(calc(-26px * var(--p, 1))); }
     }
+  }
+}
+
+/* ───────────── Navidad ─────────────
+   <html class="navidad"> lo pone el build y lo mantiene el script de la página
+   según config.navidad, así que la decoración se enciende y apaga sola. */
+
+.navidad body {
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 198 41 / 0.16), transparent 60%),
+    radial-gradient(70% 45% at 0% 100%, rgb(232 54 61 / 0.13), transparent 70%),
+    radial-gradient(70% 45% at 100% 100%, rgb(30 158 87 / 0.13), transparent 70%);
+}
+
+/* Nieve: solo con movimiento permitido (quieta parecería polvo en la pantalla). */
+.nieve {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navidad .nieve {
+    display: block;
+  }
+  .nieve span {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: var(--t);
+    height: var(--t);
+    border-radius: 9999px;
+    background: #fff;
+    opacity: var(--o);
+    translate: 0 -2vh;
+    animation: caer var(--d) linear var(--r) infinite;
+  }
+  @keyframes caer {
+    to { translate: var(--v) 104vh; }
+  }
+
+  /* Luces que titilan por grupos. */
+  .foco {
+    animation: titilar 1.6s ease-in-out var(--r, 0s) infinite alternate;
+  }
+  @keyframes titilar {
+    from { opacity: 1; }
+    to { opacity: 0.35; box-shadow: none; }
   }
 }

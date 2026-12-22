@@ -1,0 +1,26 @@
+---
+// Copos de nieve que caen sobre la página. Solo con <html class="navidad"> y movimiento permitido (ver global.css).
+// Valores pseudoaleatorios fijos: el HTML sale igual en cada build.
+let semilla = 7;
+const azar = () => {
+  semilla = (semilla * 16807) % 2147483647;
+  return semilla / 2147483647;
+};
+
+const copos = Array.from({ length: 28 }, () => {
+  const duracion = 9 + azar() * 10;
+  return {
+    x: `${(azar() * 100).toFixed(1)}%`,
+    t: `${(3 + azar() * 4).toFixed(1)}px`,
+    o: (0.35 + azar() * 0.5).toFixed(2),
+    d: `${duracion.toFixed(1)}s`,
+    // Retraso negativo: al cargar, los copos ya están repartidos por la pantalla.
+    r: `${(-azar() * duracion).toFixed(1)}s`,
+    v: `${((azar() - 0.5) * 80).toFixed(0)}px`,
+  };
+});
+---
+
+<div class="nieve pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
+  {copos.map((c) => <span style={`--x:${c.x};--t:${c.t};--o:${c.o};--d:${c.d};--r:${c.r};--v:${c.v}`} />)}
+</div>
